@@ -1,0 +1,9 @@
+services:
+  scraper:
+    image: geoparcel-playwright
+    command: ["python", "-u", "/app/servicio_scraper.py"]
+    volumes:
+      - ./scraping:/app:ro
+    init: true
+    shm_size: "1gb"
+    restart: unless-stopped

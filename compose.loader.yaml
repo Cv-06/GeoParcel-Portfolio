@@ -1,0 +1,15 @@
+services:
+  loader:
+    build:
+      context: .
+      dockerfile: Dockerfile.loader
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: geolab
+      PGUSER: geolab
+      PGPASSWORD: "${GEOLAB_DB_PASSWORD}"
+    volumes:
+      - ./data:/app/data:ro
+    depends_on:
+      - db

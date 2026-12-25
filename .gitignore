@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+
+data/
+ejecuciones/
+historico/
+scraping/publicaciones_pluto.json
+
+*.bak
+__pycache__/
+*.pyc
+.venv/
+.vscode/
+scraping/compose.scraper.yaml

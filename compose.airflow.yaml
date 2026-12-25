@@ -1,0 +1,40 @@
+services:
+  airflow:
+    build:
+      context: ./dags
+      dockerfile_inline: |
+        FROM apache/airflow:3.1.7-python3.12
+        RUN pip install --no-cache-dir "apache-airflow==3.1.7" "psycopg[binary]" boto3 --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-3.1.7/constraints-3.12.txt"
+
+    command: standalone
+
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: geolab
+      PGUSER: geolab
+      PGPASSWORD: "${GEOLAB_DB_PASSWORD}"
+      S3_ENDPOINT_URL: http://minio:9000
+      AWS_ACCESS_KEY_ID: "${SILO_ROOT_USER}"
+      AWS_SECRET_ACCESS_KEY: "${SILO_ROOT_PASSWORD}"
+      AWS_DEFAULT_REGION: us-east-1
+
+    ports:
+      - "127.0.0.1:8080:8080"
+
+    volumes:
+      - airflow_home:/opt/airflow
+      - ./dags:/opt/airflow/dags:ro
+      - ./ejecuciones:/opt/airflow/ejecuciones
+      - ./recolector.py:/opt/airflow/project/recolector.py:ro
+      - ./cargar.py:/opt/airflow/project/cargar.py:ro
+      - ./recolector_permisos.py:/opt/airflow/project/recolector_permisos.py:ro
+      - ./integrar_permisos.py:/opt/airflow/project/integrar_permisos.py:ro
+
+    depends_on:
+      - db
+      - minio
+
+volumes:
+  airflow_home:
